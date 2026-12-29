@@ -51,3 +51,7 @@ h1 { font-weight: 600; font-size: clamp(2.8rem, 8vw, 7rem); line-height: .94; le
 #card button { border: 0; background: none; padding: .6rem 0; text-decoration: underline; text-underline-offset: .25em; }
 #card [data-plant] { background: #1d1a17; color: #ece5d6; padding: .6rem 1.4rem; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .pane, #start, #caption { transition-duration: .01s; } }
+
+/* Single-page build: no address search, so the invented town is the one way in. */
+.offline .field, .offline .small { display: none; }
+.offline #anywhere { margin-top: 1.2rem; padding: .8rem 1.6rem; background: var(--amber); color: #1a1007; font-weight: 600; text-decoration: none; }

@@ -22,15 +22,17 @@ export class Input {
     addEventListener('blur', () => this.keys.clear());
     surface.addEventListener('pointerdown', (e) => {
       if (!this.enabled) return;
-      if (e.pointerType === 'mouse') { void Promise.resolve(surface.requestPointerLock?.()).catch(() => {}); return; }
+      if (e.pointerType === 'mouse') {
+        this.look = { id: e.pointerId, x: e.clientX, y: e.clientY }; // dragging works where capture is refused
+        void Promise.resolve(surface.requestPointerLock?.()).catch(() => {});
+        return;
+      }
       if (e.clientX < innerWidth / 2 && !this.stick) this.stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
       else this.look = { id: e.pointerId, x: e.clientX, y: e.clientY };
     });
     addEventListener('pointermove', (e) => {
       if (!this.enabled) return;
-      if (e.pointerType === 'mouse') {
-        if (document.pointerLockElement === surface) this.onLook(e.movementX * 0.0024, e.movementY * 0.0018);
-      } else if (this.stick?.id === e.pointerId) {
+      if (document.pointerLockElement === surface) this.onLook(e.movementX * 0.0024, e.movementY * 0.0018); else if (this.stick?.id === e.pointerId) {
         this.stick.dx = clamp((e.clientX - this.stick.x) / 55); this.stick.dy = clamp((e.clientY - this.stick.y) / 55);
       } else if (this.look?.id === e.pointerId) {
         this.onLook((e.clientX - this.look.x) * 0.006, (e.clientY - this.look.y) * 0.004);

@@ -74,7 +74,7 @@ async function begin(source: WorldSource) {
   $('hud').hidden = false;
   $('credit').hidden = !(source instanceof OsmWorld);
   canvas.focus();
-  say(input.touch ? 'Left thumb runs, right thumb looks. Don’t stop.' : 'W to run, mouse to look. Don’t stop.', 8);
+  say(input.touch ? 'Left thumb runs, right thumb looks. Don’t stop.' : 'W to run. Click, then move or drag the mouse to look. Don’t stop.', 8);
 }
 
 async function attempt(job: () => Promise<void>) {

@@ -10,6 +10,7 @@ npm install
 npm run dev      # http://localhost:5173
 npm test
 npm run build
+npm run build:artifact   # one self-contained HTML file, invented suburb only
 ```
 
 ## What happens
@@ -26,7 +27,7 @@ npm run build
 | | |
 |---|---|
 | Run, walk, jump | `W A S D` or arrows, `Shift`, `Space` |
-| Look | Mouse (click to capture), or right thumb |
+| Look | Mouse (click to capture, or drag), or right thumb |
 | Write a letter | `E` |
 | Whistle for the birds | `F` |
 | Windows, sound, restart the run | `V`, `M`, `H` |
