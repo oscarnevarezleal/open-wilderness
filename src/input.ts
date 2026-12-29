@@ -1,68 +1,58 @@
-import type { Intent } from './runner';
+import type { Intent } from './traveller';
 
-/** Keyboard and mouse, or two thumbs. */
+/** Keyboard and mouse, or two thumbs. Dragging looks around wherever the pointer cannot be captured. */
 export class Input {
   enabled = false;
   readonly touch = matchMedia('(pointer: coarse)').matches;
-  onKey: (key: string) => void = () => {};
+  onKey: (code: string) => void = () => {};
   onLook: (dx: number, dy: number) => void = () => {};
+  /** Seconds since anything was pressed or moved. */
+  still = 0;
   private keys = new Set<string>();
   private stick: { id: number; x: number; y: number; dx: number; dy: number } | null = null;
   private look: { id: number; x: number; y: number } | null = null;
-  private hop = false;
+  private leap = false;
+  private held = false;
 
-  constructor(private surface: HTMLElement) {
+  constructor(surface: HTMLElement, jump: HTMLElement) {
     addEventListener('keydown', (e) => {
       if (!this.enabled) return;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
-      if (!e.repeat) this.onKey(e.code);
+      if (!e.repeat) { if (e.code === 'Space') this.leap = true; this.onKey(e.code); }
       this.keys.add(e.code);
     });
     addEventListener('keyup', (e) => this.keys.delete(e.code));
     addEventListener('blur', () => this.keys.clear());
+    jump.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.leap = this.held = true; });
+    for (const n of ['pointerup', 'pointercancel', 'pointerleave']) jump.addEventListener(n, () => { this.held = false; });
     surface.addEventListener('pointerdown', (e) => {
       if (!this.enabled) return;
-      if (e.pointerType === 'mouse') {
-        this.look = { id: e.pointerId, x: e.clientX, y: e.clientY }; // dragging works where capture is refused
-        void Promise.resolve(surface.requestPointerLock?.()).catch(() => {});
-        return;
-      }
-      if (e.clientX < innerWidth / 2 && !this.stick) this.stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
-      else this.look = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      if (e.pointerType !== 'mouse' && e.clientX < innerWidth / 2 && !this.stick) { this.stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; return; }
+      this.look = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      if (e.pointerType === 'mouse') void Promise.resolve(surface.requestPointerLock?.()).catch(() => {});
     });
     addEventListener('pointermove', (e) => {
       if (!this.enabled) return;
-      if (document.pointerLockElement === surface) this.onLook(e.movementX * 0.0024, e.movementY * 0.0018); else if (this.stick?.id === e.pointerId) {
-        this.stick.dx = clamp((e.clientX - this.stick.x) / 55); this.stick.dy = clamp((e.clientY - this.stick.y) / 55);
-      } else if (this.look?.id === e.pointerId) {
-        this.onLook((e.clientX - this.look.x) * 0.006, (e.clientY - this.look.y) * 0.004);
-        this.look.x = e.clientX; this.look.y = e.clientY;
-      }
+      if (document.pointerLockElement === surface) this.turn(e.movementX * 0.0022, e.movementY * 0.0018);
+      else if (this.stick?.id === e.pointerId) { this.stick.dx = clamp((e.clientX - this.stick.x) / 55); this.stick.dy = clamp((e.clientY - this.stick.y) / 55); }
+      else if (this.look?.id === e.pointerId) { this.turn((e.clientX - this.look.x) * 0.005, (e.clientY - this.look.y) * 0.004); this.look.x = e.clientX; this.look.y = e.clientY; }
     });
-    const up = (e: PointerEvent) => {
-      if (this.stick?.id === e.pointerId) this.stick = null;
-      if (this.look?.id === e.pointerId) this.look = null;
-    };
-    addEventListener('pointerup', up);
-    addEventListener('pointercancel', up);
+    for (const n of ['pointerup', 'pointercancel'] as const) addEventListener(n, (e) => { if (this.stick?.id === e.pointerId) this.stick = null; if (this.look?.id === e.pointerId) this.look = null; });
   }
 
-  jump() { this.hop = true; }
-  release() {
-    this.keys.clear(); this.stick = this.look = null;
-    if (document.pointerLockElement === this.surface) document.exitPointerLock();
-  }
+  private turn(dx: number, dy: number) { this.still = 0; this.onLook(dx, dy); }
 
-  intent(): Intent {
-    if (!this.enabled) return { x: 0, y: 0, jump: false, walk: false };
-    const on = (...c: string[]) => (c.some((k) => this.keys.has(k)) ? 1 : 0);
-    const jump = this.hop || !!on('Space');
-    this.hop = false;
-    return {
-      x: this.stick?.dx ?? on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft'),
-      y: this.stick ? -this.stick.dy : on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown'),
-      jump, walk: !!on('ShiftLeft', 'ShiftRight'),
+  read(dt: number): Intent {
+    const on = (...c: string[]) => (this.enabled && c.some((k) => this.keys.has(k)) ? 1 : 0);
+    const jump = this.leap && this.enabled;
+    this.leap = false;
+    const i = {
+      x: this.stick?.dx ?? on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft'), y: this.stick ? -this.stick.dy : on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown'),
+      jump, hold: !!on('Space') || this.held, fast: !!on('ShiftLeft', 'ShiftRight') || (!!this.stick && this.stick.dy < -0.95),
     };
+    this.still = i.x || i.y || i.jump || i.hold ? 0 : this.still + dt;
+    return i;
   }
+  get resting() { return this.enabled && this.keys.has('KeyR'); }
 }
 const clamp = (v: number) => Math.max(-1, Math.min(1, v));

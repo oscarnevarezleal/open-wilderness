@@ -1,6 +1,6 @@
 import { defineConfig, type Plugin } from 'vite';
 
-/** `npm run build:artifact`: one self-contained page, without the address search, for hosts that block outside requests. */
+/** `npm run build:artifact`: one self-contained page, for hosts that allow no other files. */
 function singlePage(): Plugin {
   const swap = (html: string, from: string | RegExp, to: string) => {
     const out = html.replace(from, () => to);
@@ -21,10 +21,7 @@ function singlePage(): Plugin {
         delete bundle[name];
       }
       html = swap(html, /<script type="module"[^>]*><\/script>/, '');
-      html = swap(html, '</title>', '</title>\n<meta name="claude:search" content="A 3D open-world running game in the browser. A hooded figure runs through an endless suburb at night, lit by street lamps; keep running and trees burst up, animals assemble from shards, and the night breaks into a white void. Players can write letters that grow as branches. An exploration game and interactive music film.">');
-      html = swap(html, '<body>', '<body class="offline">');
-      html = swap(html, 'Where did you grow up?', 'Run until the night gives way.');
-      html = swap(html, 'Or run through a town that never existed', 'Start running');
+      html = swap(html, '</title>', '</title>\n<meta name="claude:search" content="A 3D open-world exploration game. A small traveller in a wide hat walks, leaps and flies across an endless generated land of dunes, peaks, stone forests and flooded plains, towards colossal wonders on the horizon. Waking one makes another answer far away. Quiet, painterly, with day and night, giant walking creatures and generated music.">');
       page.source = swap(html, '</body>', `<script type="module">${script.replaceAll('</script', '<\\/script')}</script></body>`);
     },
   };
