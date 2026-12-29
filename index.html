@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Open Wilderness</title>
+    <meta name="description" content="Run through the streets you grew up on until the night gives way." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230b121d'/><circle cx='16' cy='12' r='8' fill='%23ff9a3c'/><path d='M15 12h2v16h-2z' fill='%23ff9a3c'/></svg>" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="world" aria-label="The world"></canvas>
+    <div id="panes"></div>
+
+    <div id="hud" hidden>
+      <p id="home"></p>
+      <p id="count"></p>
+      <p id="credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p>
+      <div id="touch">
+        <button data-do="Space">Jump</button><button data-do="KeyF">Whistle</button><button data-do="KeyE">Write</button>
+      </div>
+    </div>
+    <p id="caption" role="status"></p>
+
+    <form id="start">
+      <h1>Open Wilderness</h1>
+      <p>Where did you grow up?</p>
+      <div class="field">
+        <input id="address" aria-label="Address" placeholder="Street, town, country" autocomplete="off" spellcheck="false" />
+        <button id="go" type="submit">Go back</button>
+      </div>
+      <button id="anywhere" type="button">Or run through a town that never existed</button>
+      <p id="status" role="status"></p>
+      <p class="small">Your address is sent to OpenStreetMap to find the streets. The trees you wake and the letters you leave stay in this browser.</p>
+    </form>
+
+    <div id="card" hidden>
+      <div>
+        <p>Write to the person you were when you lived here.</p>
+        <canvas></canvas>
+        <footer><button data-cancel>Put it away</button><button data-plant>Plant it</button></footer>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
